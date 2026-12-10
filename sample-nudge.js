@@ -34,7 +34,7 @@
 
       /* Image strip */
       '#ruh-nudge-img {',
-      '  width: 100%; height: 160px; object-fit: cover; object-position: center top;',
+      '  width: 100%; height: 160px; object-fit: contain; object-position: center center; background: #f7f5f2;',
       '  display: block; border-bottom: 1px solid rgba(0,0,0,0.08);',
       '}',
 
@@ -76,7 +76,7 @@
       /* Credit line */
       '.ruh-nudge-credit {',
       '  font-family: "Cormorant Garamond",Georgia,serif;',
-      '  font-size: 13px; font-style: italic; color: #555;',
+      '  font-size: 13px; font-style: italic; color: #2a2a2a;',
       '  line-height: 1.55; margin-bottom: 18px;',
       '}',
 
