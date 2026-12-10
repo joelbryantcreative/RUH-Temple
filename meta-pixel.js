@@ -33,30 +33,51 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    var path = window.location.pathname;
-
-    /* ── ViewContent: product page load ── */
-    if (path.indexOf('product.html') !== -1) {
-      fireViewContent('full-bottle');
+  /* ── Fire ViewContent when an element scrolls into view ── */
+  function fireWhenVisible(el, variantKey) {
+    if (!('IntersectionObserver' in window)) {
+      fireViewContent(variantKey);
+      return;
     }
-
-    /* ── ViewContent: homepage bottle panel scrolls into view ── */
-    var bottlePanel = document.getElementById('bottle-panel');
-    if (bottlePanel) {
-      if ('IntersectionObserver' in window) {
-        var observer = new IntersectionObserver(function (entries) {
-          if (entries[0].isIntersecting) {
-            fireViewContent('full-bottle');
-            observer.disconnect();
-          }
-        }, { threshold: 0.3 });
-        observer.observe(bottlePanel);
-      } else {
-        /* Fallback for older browsers */
-        fireViewContent('full-bottle');
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          fireViewContent(variantKey);
+          io.disconnect();
+          return;
+        }
       }
+    }, { threshold: 0.3 });
+    io.observe(el);
+  }
+
+  function initViewContent() {
+    /* Product page: detected by its variant picker, not by the URL,
+       so it also works on clean URLs (/product), ad links with
+       query strings, and hosts that rewrite product.html. */
+    var pricingOptions = document.querySelector('.pricing-option[data-variant]');
+    if (pricingOptions) {
+      var key = window.location.hash === '#sample' ? 'sample' : 'full-bottle';
+      fireViewContent(key);
+      return;
     }
+
+    /* Homepage: Terre Natale bottle panel scrolls into view */
+    var bottlePanel = document.getElementById('bottle-panel');
+    if (bottlePanel) fireWhenVisible(bottlePanel, 'full-bottle');
+
+    /* Shop page: Terre Natale tile scrolls into view */
+    var shopTile = document.querySelector('.shop-tile[data-shopify="terre-natale"]');
+    if (shopTile) fireWhenVisible(shopTile, 'full-bottle');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initViewContent);
+  } else {
+    initViewContent();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
 
     /* ── Patch RuhCart.addTerrNatale → AddToCart ── */
     function hookCart() {
