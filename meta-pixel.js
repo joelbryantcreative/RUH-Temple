@@ -19,16 +19,43 @@
   fbq('init', PIXEL_ID);
   fbq('track', 'PageView');
 
-  document.addEventListener('DOMContentLoaded', function () {
+  /* ── Helper: fire ViewContent once per page load ── */
+  var viewContentFired = false;
+  function fireViewContent(variantKey) {
+    if (viewContentFired) return;
+    viewContentFired = true;
+    var v = VARIANTS[variantKey] || VARIANTS['full-bottle'];
+    fbq('track', 'ViewContent', {
+      content_ids:  [v.id],
+      content_type: 'product',
+      value:        v.price,
+      currency:     'AUD',
+    });
+  }
 
-    /* ── ViewContent on product page ── */
-    if (window.location.pathname.indexOf('product.html') !== -1) {
-      fbq('track', 'ViewContent', {
-        content_ids:  [VARIANTS['full-bottle'].id],
-        content_type: 'product',
-        value:        VARIANTS['full-bottle'].price,
-        currency:     'AUD',
-      });
+  document.addEventListener('DOMContentLoaded', function () {
+    var path = window.location.pathname;
+
+    /* ── ViewContent: product page load ── */
+    if (path.indexOf('product.html') !== -1) {
+      fireViewContent('full-bottle');
+    }
+
+    /* ── ViewContent: homepage bottle panel scrolls into view ── */
+    var bottlePanel = document.getElementById('bottle-panel');
+    if (bottlePanel) {
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) {
+            fireViewContent('full-bottle');
+            observer.disconnect();
+          }
+        }, { threshold: 0.3 });
+        observer.observe(bottlePanel);
+      } else {
+        /* Fallback for older browsers */
+        fireViewContent('full-bottle');
+      }
     }
 
     /* ── Patch RuhCart.addTerrNatale → AddToCart ── */
@@ -50,15 +77,5 @@
       };
     }
     hookCart();
-
-    /* ── InitiateCheckout on checkout button click ── */
-    document.addEventListener('click', function (e) {
-      var el = e.target.closest('#ruh-cart-checkout');
-      if (!el || !el.href || el.getAttribute('href') === '#') return;
-      fbq('track', 'InitiateCheckout', {
-        content_type: 'product',
-        currency:     'AUD',
-      });
-    });
   });
 })();
