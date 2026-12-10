@@ -380,6 +380,7 @@
   }
 </style>
 <script src="meta-pixel.js"></script>
+<script src="sample-nudge.js" defer></script>
 </head>
 <body>
 
@@ -389,7 +390,7 @@
   <a href="contact.html" class="mobile-nav-link">Contact</a>
 </div>
 
-<div class="announcement-bar">NEW ANCIENT — TERRE NATALE<a href="product.html" style="color:inherit;margin-left:0.35em;">ORDER NOW</a></div>
+<div class="announcement-bar"><a href="product.html#sample" style="color:inherit;text-decoration:none;">Discover Terre Natale NEW ANCIENT — TERRE NATALE<a href="product.html" style="color:inherit;margin-left:0.35em;">ORDER NOW</a>mdash; 5 ml Discovery Sample, $35</a></div>
 
 <nav>
   <ul class="nav-links">
@@ -545,6 +546,12 @@
     document.getElementById('mainImg').src = src;
     document.querySelectorAll('.visual-thumb').forEach(t => t.classList.remove('active'));
     thumb.classList.add('active');
+  }
+
+  /* Auto-select sample variant when arriving via #sample hash */
+  if (window.location.hash === '#sample') {
+    var sampleOption = document.querySelector('.pricing-option[data-variant="sample"]');
+    if (sampleOption) selectOption(sampleOption);
   }
 
   const hamburger = document.getElementById('hamburger');
