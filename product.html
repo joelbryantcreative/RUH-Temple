@@ -548,11 +548,23 @@
     thumb.classList.add('active');
   }
 
-  /* Auto-select sample variant when arriving via #sample hash */
-  if (window.location.hash === '#sample') {
+  /* Auto-select sample + scroll when arriving via #sample hash */
+  function handleSampleHash() {
+    if (window.location.hash !== '#sample') return;
     var sampleOption = document.querySelector('.pricing-option[data-variant="sample"]');
-    if (sampleOption) selectOption(sampleOption);
+    if (sampleOption) {
+      selectOption(sampleOption);
+      /* Scroll pricing into view after a short paint delay */
+      setTimeout(function () {
+        var pricing = document.querySelector('.pricing');
+        if (pricing) pricing.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
   }
+  /* Run immediately (script is at end of body, DOM is ready) */
+  handleSampleHash();
+  /* Also handle back/forward navigation to #sample */
+  window.addEventListener('hashchange', handleSampleHash);
 
   const hamburger = document.getElementById('hamburger');
   const mobileNav = document.getElementById('mobileNav');
