@@ -356,13 +356,6 @@
       });
     });
 
-    document.querySelectorAll('.shop-tile[data-shopify="terre-natale"]').forEach(tile => {
-      tile.addEventListener('click', async (e) => {
-        e.preventDefault();
-        await window.RuhCart.addTerrNatale();
-      });
-    });
-
     const preorderBtn = document.querySelector('.btn-preorder');
     if (preorderBtn) {
       preorderBtn.addEventListener('click', async (e) => {
